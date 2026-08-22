@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\Patient;
 use App\Models\User;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 
 class AppointmentController extends Controller
@@ -59,7 +60,16 @@ class AppointmentController extends Controller
             return back()->withErrors(['appointment_time' => 'This doctor already has an appointment at this time.'])->withInput();
         }
 
-        Appointment::create($request->all());
+        $appointment = Appointment::create($request->all());
+
+        Notification::create([
+            'user_id' => $appointment->user_id,
+            'title'   => 'New Appointment',
+            'message' => "Appointment with {$appointment->patient->full_name} scheduled on "
+                . \Carbon\Carbon::parse($appointment->appointment_date)->format('d M Y')
+                . ' at ' . \Carbon\Carbon::parse($appointment->appointment_time)->format('h:i A') . '.',
+            'type'    => 'Appointment',
+        ]);
 
         return redirect()->route('appointments.index')->with('success', 'Appointment booked successfully!');
     }

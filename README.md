@@ -1,58 +1,119 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Hospital Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A full-featured hospital management system built with Laravel 13 — patient records, appointments, medical records, prescriptions & vitals, lab tests, pharmacy/inventory, billing, HR (employees, attendance, payroll, shifts), analytics, and a public patient queue display.
 
-## About Laravel
+Role-based access control keeps each staff type (Admin, Doctor, Nurse, Pharmacist, HR Staff, Receptionist) scoped to exactly what they need, from the dashboard down to individual actions.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Patients** — records, document uploads, and search
+- **Appointments** — scheduling and status tracking
+- **Medical Records & Vitals** — per-visit clinical notes and vitals capture
+- **Prescriptions** — doctor-issued prescriptions with pharmacist dispensing workflow
+- **Lab Tests** — orderable tests with parameter-based results entry
+- **Pharmacy / Inventory** — medicines, suppliers, stock in/out with transaction history
+- **Billing** — bill creation, payments, cancellations, and PDF receipts
+- **Patient Queue** — check-in, call-next, consult, and skip flow, plus a public queue display board
+- **HR** — employees, clock-in/out attendance (with GPS), shifts, and payroll with PDF payslips
+- **Analytics** — management reporting dashboard with PDF/Excel export
+- **Notifications** — in-app, ownership-scoped notifications
+- **Role-based access** — six roles enforced via middleware, from route down to individual permission
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+| Layer | Technology |
+|---|---|
+| Backend | Laravel 13 (PHP ^8.3) |
+| Frontend | Blade templates, Alpine.js |
+| Styling | Tailwind CSS (via Vite) |
+| Auth & Roles | Laravel Breeze + [spatie/laravel-permission](https://spatie.be/docs/laravel-permission) |
+| PDF Generation | [barryvdh/laravel-dompdf](https://github.com/barryvdh/laravel-dompdf) (receipts, payslips, reports) |
+| Import/Export | [maatwebsite/excel](https://docs.laravel-excel.com/) |
+| Database | MySQL (SQLite supported for local/testing) |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Roles & Permissions
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Role | Access |
+|---|---|
+| **Admin** | Full access to every module, including user management |
+| **Doctor** | Patients, medical records, appointments, vitals, prescriptions |
+| **Nurse** | Patients, medical records (create), appointments, attendance |
+| **Pharmacist** | Inventory (medicines/suppliers), prescription dispensing, bills |
+| **HR Staff** | Employees, attendance, payroll, reports |
+| **Receptionist** | Patients, appointments, billing, queue check-in |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Permissions are enforced via `role:*` and `permission:*` middleware on routes — see `routes/web.php`.
 
-## Agentic Development
+## Getting Started
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Requirements
+
+- PHP ^8.3 with the extensions Laravel requires
+- Composer
+- Node.js + npm
+- MySQL (or SQLite for a quick local setup)
+
+### Installation
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/lucaswong489/hospital-management.git
+cd hospital-management
 
-php artisan boost:install
+composer install
+npm install
+
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Set your database credentials in `.env` (defaults to SQLite; the project's own `.env` typically uses MySQL with `DB_DATABASE=hospital_db` — create that database first if you go that route), then:
 
-## Contributing
+```bash
+php artisan migrate --seed
+npm run build
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Running Locally
 
-## Code of Conduct
+```bash
+composer run dev
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+This starts the app server, queue worker, log tailer, and Vite dev server together.
 
-## Security Vulnerabilities
+### Demo Accounts
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+`AdminSeeder` seeds one account per role for local testing:
 
-## License
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@hospital.com | admin123456 |
+| Doctor | doctor@hospital.com | doctor123456 |
+| Nurse | nurse@hospital.com | nurse123456 |
+| Pharmacist | pharmacist@hospital.com | pharma123456 |
+| HR Staff | hr@hospital.com | hr12345678 |
+| Receptionist | receptionist@hospital.com | recept123456 |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+> These are seeded demo credentials for local development only — change or remove them before deploying anywhere public.
+
+## Testing
+
+```bash
+composer test
+```
+
+Tests run against an in-memory SQLite database regardless of your configured driver (see `phpunit.xml`).
+
+## Code Style
+
+```bash
+./vendor/bin/pint
+```
+
+## Project Structure Highlights
+
+- `app/Http/Controllers/` — one controller per module (Patients, Appointments, Billing, Employees, Payroll, etc.)
+- `database/migrations/` — full schema; there is no standalone SQL dump
+- `database/seeders/` — roles/permissions (`RoleSeeder`), demo users (`AdminSeeder`), and sample data (`DemoDataSeeder`)
+- `resources/views/` — Blade views, organized by module
+- `routes/web.php` — all routes, grouped by auth/role/permission requirements

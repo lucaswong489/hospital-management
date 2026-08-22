@@ -12,10 +12,12 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])
-        ->name('register');
-
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    // Self-registration is intentionally disabled: this HMS is admin-managed —
+    // every account is created via UserController with an explicit role
+    // (see users.store). A self-registered account would have no role and be
+    // unable to reach any page, so the signup form is not exposed. Left
+    // dormant (RegisteredUserController/auth.register view untouched) rather
+    // than deleted, in case a future admin-approval flow wants to reuse them.
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

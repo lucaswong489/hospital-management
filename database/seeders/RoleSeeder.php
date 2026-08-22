@@ -77,12 +77,12 @@ class RoleSeeder extends Seeder
             'view bills',
         ]);
 
-        $hrRole = Role::findByName('HR Staff');
-        $hrRole->givePermissionTo([
-            'view employees', 'create employees', 'edit employees',
-            'view attendance', 'manage attendance',
-            'view payroll', 'manage payroll',
-        ]);
+Role::findByName('HR Staff')->syncPermissions([
+    'view employees', 'create employees', 'edit employees', 'delete employees',
+    'view attendance', 'manage attendance',
+    'view payroll', 'manage payroll',
+    'view reports',
+]);
 
         $receptionistRole = Role::findByName('Receptionist');
         $receptionistRole->givePermissionTo([

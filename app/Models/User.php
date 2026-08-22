@@ -29,4 +29,17 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function employee()
+{
+    return $this->hasOne(Employee::class);
+}
+
+    // Named appNotifications (not notifications) to avoid colliding with the
+    // Notifiable trait's own notifications() relation, which expects Laravel's
+    // built-in database-notification schema — this app's notifications table
+    // is a separate, simpler custom schema (see App\Models\Notification).
+    public function appNotifications()
+    {
+        return $this->hasMany(Notification::class)->latest();
+    }
 }

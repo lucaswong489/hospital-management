@@ -4,28 +4,21 @@
     <meta charset="UTF-8">
     <title>Appointments - HMS</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="bg-gray-100">
 
-<nav class="bg-blue-800 text-white px-6 py-4 flex justify-between items-center">
-    <h1 class="text-xl font-bold">🏥 Hospital Management System</h1>
-    <div class="flex items-center gap-4">
-        <a href="{{ route('admin.dashboard') }}" class="text-sm hover:underline">Dashboard</a>
-        <span>{{ auth()->user()->name }}</span>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button class="bg-red-500 px-3 py-1 rounded text-sm">Logout</button>
-        </form>
-    </div>
-</nav>
+@include('layouts.navbar')
 
 <div class="p-6">
     <div class="flex justify-between items-center mb-6">
         <h2 class="text-2xl font-bold text-gray-700">📅 Appointments</h2>
+        @can('create appointments')
         <a href="{{ route('appointments.create') }}"
            class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
             + Book Appointment
         </a>
+        @endcan
     </div>
 
     @if(session('success'))
@@ -34,7 +27,6 @@
         </div>
     @endif
 
-    <!-- Filter -->
     <form method="GET" action="{{ route('appointments.index') }}" class="mb-4 flex gap-2">
         <input type="text" name="search" value="{{ $search }}"
                placeholder="Search patient name or ID..."
@@ -49,7 +41,6 @@
         <a href="{{ route('appointments.index') }}" class="bg-gray-400 text-white px-4 py-2 rounded-lg">Clear</a>
     </form>
 
-    <!-- Table -->
     <div class="bg-white rounded-lg shadow overflow-hidden">
         <table class="w-full text-sm text-left">
             <thead class="bg-blue-700 text-white">
@@ -89,18 +80,45 @@
                             {{ $appointment->status }}
                         </span>
                     </td>
-                    <td class="px-4 py-3 flex gap-2">
-                        <a href="{{ route('appointments.show', $appointment) }}"
-                           class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-xs hover:bg-blue-200">View</a>
-                        <a href="{{ route('appointments.edit', $appointment) }}"
-                           class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded text-xs hover:bg-yellow-200">Edit</a>
-                        <form method="POST" action="{{ route('appointments.destroy', $appointment) }}"
-                              onsubmit="return confirm('Delete this appointment?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="bg-red-100 text-red-700 px-3 py-1 rounded text-xs hover:bg-red-200">Delete</button>
-                        </form>
+
+                   
+                    <td class="px-4 py-3">
+                        <div class="flex gap-1 flex-wrap">
+                            <a href="{{ route('appointments.show', $appointment) }}"
+                               class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs hover:bg-blue-200">View</a>
+
+                            {{-- Nurse: Record Vitals --}}
+                            @if(auth()->user()->hasRole('Nurse') || auth()->user()->hasRole('Admin'))
+                            <a href="{{ route('vitals.create', ['appointment_id' => $appointment->id]) }}"
+                               class="bg-pink-100 text-pink-700 px-2 py-1 rounded text-xs hover:bg-pink-200 flex items-center gap-1">
+                                <i class="fas fa-heartbeat text-xs"></i>
+                                {{ $appointment->vital ? 'Update Vitals' : 'Record Vitals' }}
+                            </a>
+                            @endif
+
+                            {{-- Doctor: View Vitals before consultation --}}
+                            @if(auth()->user()->hasRole('Doctor') || auth()->user()->hasRole('Admin'))
+                            <a href="{{ route('vitals.show', $appointment->id) }}"
+                               class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs hover:bg-green-200 flex items-center gap-1">
+                                <i class="fas fa-stethoscope text-xs"></i> Consult
+                            </a>
+                            @endif
+
+                            @can('edit appointments')
+                            <a href="{{ route('appointments.edit', $appointment) }}"
+                               class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs hover:bg-yellow-200">Edit</a>
+                            @endcan
+
+                            @can('delete appointments')
+                            <form method="POST" action="{{ route('appointments.destroy', $appointment) }}"
+                                  onsubmit="return confirm('Delete this appointment?')">
+                                @csrf @method('DELETE')
+                                <button class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs hover:bg-red-200">Delete</button>
+                            </form>
+                            @endcan
+                        </div>
                     </td>
+
                 </tr>
                 @empty
                 <tr>

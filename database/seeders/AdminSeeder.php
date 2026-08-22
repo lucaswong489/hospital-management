@@ -35,5 +35,29 @@ class AdminSeeder extends Seeder
         ]);
 
         $receptionist->assignRole('Receptionist');
+
+        // Nurse
+$nurse = User::create([
+    'name'     => 'Nurse Sarah',
+    'email'    => 'nurse@hospital.com',
+    'password' => Hash::make('nurse123456'),
+]);
+$nurse->assignRole('Nurse');
+
+// Pharmacist
+$pharmacist = User::create([
+    'name'     => 'Pharmacist Lee',
+    'email'    => 'pharmacist@hospital.com',
+    'password' => Hash::make('pharma123456'),
+]);
+$pharmacist->assignRole('Pharmacist');
+
+// HR Staff
+$hr = User::create([
+    'name'     => 'HR Manager Tan',
+    'email'    => 'hr@hospital.com',
+    'password' => Hash::make('hr12345678'),
+]);
+$hr->assignRole('HR Staff');
     }
 }

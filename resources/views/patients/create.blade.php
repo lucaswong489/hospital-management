@@ -4,13 +4,11 @@
     <meta charset="UTF-8">
     <title>Register Patient - HMS</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="bg-gray-100">
 
-<nav class="bg-blue-800 text-white px-6 py-4 flex justify-between items-center">
-    <h1 class="text-xl font-bold">🏥 Hospital Management System</h1>
-    <a href="{{ route('patients.index') }}" class="text-sm hover:underline">← Back to Patients</a>
-</nav>
+@include('layouts.navbar')
 
 <div class="p-6 max-w-4xl mx-auto">
     <h2 class="text-2xl font-bold text-gray-700 mb-6">Register New Patient</h2>
@@ -130,6 +128,63 @@
                           class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">{{ old('address') }}</textarea>
             </div>
 
+            <!-- Patient Type -->
+<div class="md:col-span-2">
+    <label class="block text-sm font-medium text-gray-700 mb-1">Patient Type *</label>
+    <div class="flex gap-4 mt-1">
+        <label class="flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="patient_type" value="Outpatient"
+                   {{ old('patient_type', 'Outpatient') == 'Outpatient' ? 'checked' : '' }}
+                   onchange="toggleInpatient(this.value)"
+                   class="text-blue-600">
+            <span>Outpatient</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="patient_type" value="Inpatient"
+                   {{ old('patient_type') == 'Inpatient' ? 'checked' : '' }}
+                   onchange="toggleInpatient(this.value)"
+                   class="text-blue-600">
+            <span>Inpatient</span>
+        </label>
+    </div>
+</div>
+
+<!-- Inpatient Fields (hidden by default) -->
+<div id="inpatient-fields" class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6
+    {{ old('patient_type') == 'Inpatient' ? '' : 'hidden' }}">
+
+    <div class="md:col-span-2">
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <p class="text-sm font-semibold text-blue-700 mb-4">🏥 Inpatient Details</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Admission Date</label>
+                    <input type="date" name="admission_date" value="{{ old('admission_date') }}"
+                           class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Discharge Date</label>
+                    <input type="date" name="discharge_date" value="{{ old('discharge_date') }}"
+                           class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Ward</label>
+                    <input type="text" name="ward" value="{{ old('ward') }}"
+                           placeholder="e.g. Ward A, ICU"
+                           class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Bed Number</label>
+                    <input type="text" name="bed_number" value="{{ old('bed_number') }}"
+                           placeholder="e.g. B-12"
+                           class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
         </div>
 
         <div class="mt-6 flex gap-3">
@@ -144,6 +199,15 @@
         </div>
     </form>
 </div>
-
+<script>
+function toggleInpatient(value) {
+    const fields = document.getElementById('inpatient-fields');
+    if (value === 'Inpatient') {
+        fields.classList.remove('hidden');
+    } else {
+        fields.classList.add('hidden');
+    }
+}
+</script>
 </body>
 </html>

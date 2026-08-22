@@ -4,13 +4,11 @@
     <meta charset="UTF-8">
     <title>Book Appointment - HMS</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="bg-gray-100">
 
-<nav class="bg-blue-800 text-white px-6 py-4 flex justify-between items-center">
-    <h1 class="text-xl font-bold">🏥 Hospital Management System</h1>
-    <a href="{{ route('appointments.index') }}" class="text-sm hover:underline">← Back to Appointments</a>
-</nav>
+@include('layouts.navbar')
 
 <div class="p-6 max-w-2xl mx-auto">
     <h2 class="text-2xl font-bold text-gray-700 mb-6">Book New Appointment</h2>

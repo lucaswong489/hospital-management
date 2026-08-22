@@ -10,6 +10,7 @@ use App\Models\MedicalRecord;
 use App\Models\Medicine;
 use App\Models\Employee;
 use App\Models\Bill;
+use App\Models\Queue;
 
 class DashboardController extends Controller
 {
@@ -41,8 +42,10 @@ class DashboardController extends Controller
     public function nurse()
     {
         $data = [
-            'total_patients'     => Patient::count(),
-            'today_appointments' => Appointment::whereDate('appointment_date', today())->count(),
+            'total_patients'    => Patient::count(),
+            'today_appointments'=> Appointment::whereDate('appointment_date', today())->count(),
+            'walkin_queue'      => Queue::whereDate('queue_date', today())
+                                ->whereNull('appointment_id')->count(),
         ];
         return view('dashboard.nurse', compact('data'));
     }

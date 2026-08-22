@@ -123,4 +123,11 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'hospital' => [
+    'name'            => 'Hospital Management System',
+    'latitude'        => 4.2105,   // 
+    'longitude'       => 101.9758, // 
+    'allowed_radius'  => 500,      // meters (500m for testing, 100m for production)
+],
+
 ];
